@@ -1,0 +1,556 @@
+{
+  "info": {
+    "name": "TP3 - Microservices Kafka JWT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "authUrl",
+      "value": "http://localhost:9000"
+    },
+    {
+      "key": "filiereUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "etudiantUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "adminRefresh",
+      "value": ""
+    },
+    {
+      "key": "filiereId",
+      "value": ""
+    },
+    {
+      "key": "etudiantId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "T01 - Login ADMIN (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); pm.collectionVariables.set(\"adminToken\", j.accessToken); pm.collectionVariables.set(\"adminRefresh\", j.refreshToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T01b - Login USER (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); pm.collectionVariables.set(\"userToken\", j.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"user\",\n  \"password\": \"user123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T02 - Login mauvais mot de passe (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"faux\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T07 - POST filiere ADMIN (201 + CREATED)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"filiereId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"DCC\",\n  \"libelle\": \"DevOps and Cloud Computing\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T08 - POST filiere code existant (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"DCC\",\n  \"libelle\": \"Doublon\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T03 - GET filiere sans Authorization (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{filiereUrl}}/api/filieres/{{filiereId}}"
+      }
+    },
+    {
+      "name": "T04 - GET filiere USER (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{userToken}}"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres/{{filiereId}}"
+      }
+    },
+    {
+      "name": "T05 - GET liste filieres USER (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{userToken}}"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres"
+      }
+    },
+    {
+      "name": "T06 - POST filiere USER (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{userToken}}"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"XYZ\",\n  \"libelle\": \"Test\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Creer etudiant ADMIN (201) - attend 3s la synchro Kafka",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"etudiantId\", pm.response.json().id);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "setTimeout(function(){}, 3000);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{etudiantUrl}}/api/etudiants",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"ALGHEM\",\n  \"prenom\": \"Saad\",\n  \"cne\": \"dcc0036/25\",\n  \"filiereId\": {{filiereId}}\n}"
+        }
+      }
+    },
+    {
+      "name": "T09 - GET etudiant USER (200 + filiere imbriquee)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"filiere.code = DCC\", function () { pm.expect(pm.response.json().filiere.code).to.eql(\"DCC\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{userToken}}"
+          }
+        ],
+        "url": "{{etudiantUrl}}/api/etudiants/{{etudiantId}}"
+      }
+    },
+    {
+      "name": "T13 - GET etudiant inexistant (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{etudiantUrl}}/api/etudiants/99999"
+      }
+    },
+    {
+      "name": "T14 - API metier avec refresh token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminRefresh}}"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres/{{filiereId}}"
+      }
+    },
+    {
+      "name": "T15 - POST refresh valide (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{authUrl}}/api/auth/refresh",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{adminRefresh}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T16 - Access token altere (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}tampered"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres/{{filiereId}}"
+      }
+    },
+    {
+      "name": "T10 - PUT filiere ADMIN (200 + UPDATED)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres/{{filiereId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"DCC\",\n  \"libelle\": \"Cloud & DevOps\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T11 - DELETE filiere ADMIN (204 + DELETED)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{filiereUrl}}/api/filieres/{{filiereId}}"
+      }
+    },
+    {
+      "name": "T12 - POST etudiant filiere inactive (409) - attend 3s",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Statut 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "setTimeout(function(){}, 3000);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{etudiantUrl}}/api/etudiants",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"BENALI\",\n  \"prenom\": \"Sara\",\n  \"cne\": \"P987654321\",\n  \"filiereId\": {{filiereId}}\n}"
+        }
+      }
+    }
+  ]
+}
